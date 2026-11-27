@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pinkasly פינקסלי - מערכת הנהלת חשבונות</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+</head>
+<body>
+<div id="ota-boot" role="status" style="font-family:sans-serif;text-align:center;padding:3rem 1rem">טוען את פינקסלי...</div>
+<script>
+'use strict';
+(function () {
+/* ===== הגדרה =====
+   אירוח (GitHub Pages / Netlify): להשאיר ריק.
+   קובץ index.html מקומי (file://): לכתוב את כתובת השרת המלאה, למשל 'https://USER.github.io/pinkasly/' */
+const BASE_URL = '';
+
+const VERSION_KEY = 'app_current_version';
+const BAD_KEY = 'app_bad_release';
+const PARTS = { script: 'scriptUrl', style: 'styleUrl', markup: 'markupUrl' };
+const CHART_URL = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+const base = new URL(BASE_URL || './', location.href);
+
+const ls = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
+    del: k => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+};
+
+/* ===== מטמון הקוד והגיבויים (מסד נפרד; לא נוגע בנתוני המשתמש) ===== */
+function idb(store, mode, fn) {
+    return new Promise((resolve, reject) => {
+        const open = indexedDB.open('pinkasly_ota', 1);
+        open.onupgradeneeded = () => { open.result.createObjectStore('bundles'); open.result.createObjectStore('snapshots'); };
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+            const db = open.result, tx = db.transaction(store, mode), req = fn(tx.objectStore(store));
+            tx.oncomplete = () => { db.close(); resolve(req.result); };
+            tx.onabort = tx.onerror = () => { db.close(); reject(tx.error); };
+        };
+    });
+}
+const loadBundle = async v => { try { return v ? await idb('bundles', 'readonly', s => s.get(v)) : null; } catch (e) { return null; } };
+
+async function fetchText(url, ms) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
+    try {
+        const r = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return await r.text();
+    } finally { clearTimeout(timer); }
+}
+async function fetchManifest() {
+    const u = new URL('version.json', base);
+    u.searchParams.set('t', Date.now());
+    const m = JSON.parse(await fetchText(u, 6000));
+    if (!/^\d+\.\d+\.\d+$/.test(m.latestVersion) || !m.sha256 || !Object.keys(PARTS).every(k => m[PARTS[k]] && m.sha256[k])) throw new Error('version.json לא תקין');
+    return m;
+}
+const releaseId = m => m.latestVersion + ':' + Object.keys(PARTS).map(k => m.sha256[k]).join('.');
+
+async function sha256(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+}
+async function download(m) {
+    const bundle = { version: m.latestVersion, id: releaseId(m) };
+    await Promise.all(Object.keys(PARTS).map(async k => {
+        const u = new URL(m[PARTS[k]], base);
+        if (u.protocol !== base.protocol || u.host !== base.host) throw new Error('קוד מדומיין לא מורשה');
+        u.searchParams.set('v', m.latestVersion);
+        const text = await fetchText(u, 20000);
+        if (await sha256(text) !== m.sha256[k]) throw new Error('בדיקת תקינות נכשלה: ' + k);
+        bundle[k] = text;
+    }));
+    return bundle;
+}
+
+/* צילום כל נתוני localStorage לפני החלפת גרסה. נכשל = לא מעדכנים */
+async function snapshot(fromVersion, toVersion) {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k.startsWith('accounting_')) data[k] = localStorage.getItem(k);
+    }
+    await idb('snapshots', 'readwrite', s => s.put({ fromVersion, toVersion, at: new Date().toISOString(), data }, 'latest'));
+}
+
+function addScript(src, ms) {
+    return new Promise(done => {
+        const s = document.createElement('script');
+        const timer = setTimeout(done, ms);
+        s.src = src; s.crossOrigin = 'anonymous';
+        s.onload = s.onerror = () => { clearTimeout(timer); done(); };
+        document.head.appendChild(s);
+    });
+}
+function fail(message) {
+    const box = document.createElement('div');
+    box.setAttribute('role', 'alert');
+    box.style.cssText = 'font-family:sans-serif;text-align:center;padding:3rem 1rem';
+    box.textContent = message + ' הנתונים השמורים בדפדפן לא נמחקו.';
+    document.body.replaceChildren(box);
+}
+
+async function boot() {
+    if (!window.crypto || !crypto.subtle) return fail('יש לפתוח את המערכת בכתובת https או כקובץ מקומי.');
+    const current = ls.get(VERSION_KEY);
+    const cached = await loadBundle(current);
+    let manifest = null, bundle = null, offline = false, notice = '';
+
+    try { manifest = await fetchManifest(); } catch (e) { offline = true; console.warn(e); }
+
+    if (manifest) {
+        const id = releaseId(manifest);
+        if (ls.get(BAD_KEY) === id) notice = `גרסה ${manifest.latestVersion} נכשלה בעלייה. פועלת הגרסה הקודמת.`;
+        else if (cached && cached.id === id) bundle = cached;
+        else {
+            try {
+                const fresh = await download(manifest);
+                if (cached) await snapshot(current, fresh.version);
+                bundle = fresh;
+            } catch (e) {
+                console.warn(e);
+                notice = 'העדכון לא הושלם. פועלת הגרסה הקודמת.';
+            }
+        }
+    }
+    const isNew = !!bundle && bundle !== cached;
+    bundle = bundle || cached;
+    if (!bundle) return fail(ls.get(BAD_KEY) ? 'הגרסה בשרת תקולה ואין גרסה קודמת שמורה.' : 'לא ניתן להוריד את המערכת. בהפעלה הראשונה נדרש חיבור לאינטרנט.');
+    await run(bundle, { isNew, offline, notice, previous: current });
+}
+
+async function run(bundle, info) {
+    await addScript(CHART_URL, 5000); // כשאין תרשים המערכת ממשיכה לעבוד
+    // ה-style של האפליקציה חייב להיות הראשון במסמך (ייצוא המסמכים קורא אותו)
+    const style = document.createElement('style');
+    style.textContent = bundle.style;
+    document.head.prepend(style);
+    document.body.innerHTML = bundle.markup;
+
+    window.PinkaslyOTA = {
+        version: bundle.version, offline: info.offline, notice: info.notice,
+        async check() {
+            let m;
+            try { m = await fetchManifest(); } catch (e) { return { status: 'offline' }; }
+            if (releaseId(m) === bundle.id) return { status: 'latest', manifest: m };
+            return { status: ls.get(BAD_KEY) === releaseId(m) ? 'bad' : 'available', manifest: m };
+        },
+        apply: () => location.reload(),
+        latestSnapshot: async () => { try { return await idb('snapshots', 'readonly', s => s.get('latest')); } catch (e) { return null; } }
+    };
+
+    let error = null;
+    const onError = e => { error = error || e.message; };
+    window.addEventListener('error', onError);
+    const script = document.createElement('script');
+    script.textContent = bundle.script + '\n//# sourceURL=pinkasly-app-' + bundle.version + '.js';
+    document.body.appendChild(script); // רץ מיד
+    window.removeEventListener('error', onError);
+
+    if (!window.__PINKASLY_BOOTED__) {
+        console.error('Boot failed:', error);
+        if (info.isNew && info.previous) { ls.set(BAD_KEY, bundle.id); location.reload(); return; }
+        return fail('המערכת לא הצליחה לעלות.');
+    }
+    // רק אחרי עלייה תקינה הגרסה הופכת לגרסה הפעילה
+    if (info.isNew) {
+        try {
+            await idb('bundles', 'readwrite', s => s.put(bundle, bundle.version));
+            ls.set(VERSION_KEY, bundle.version);
+            const keys = await idb('bundles', 'readonly', s => s.getAllKeys());
+            for (const k of keys) if (k !== bundle.version && k !== info.previous) await idb('bundles', 'readwrite', s => s.delete(k));
+        } catch (e) { console.warn(e); }
+    }
+}
+
+if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn(e));
+boot().catch(e => { console.error(e); fail('שגיאה בטעינת המערכת.'); });
+})();
+</script>
+</body>
+</html>

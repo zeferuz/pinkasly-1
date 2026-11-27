@@ -1,0 +1,995 @@
+<div id="business-launcher" role="dialog" aria-modal="true" aria-labelledby="bl-title">
+  <div class="bl-shell">
+    <div class="bl-top">
+      <div class="bl-brand"><div class="bl-logo"><i class="fa-solid fa-calculator"></i></div><div><h1 id="bl-title">בחירת עסק — פינקסלי</h1><p>בחר חברה או עסק קיים, או פתח עסק לדוגמה כדי להתנסות במערכת.</p></div></div>
+      <label class="bl-year">שנת הדגמה / עבודה
+        <input type="number" id="bl-year" min="2000" max="2100" value="2025" aria-label="שנת הדגמה">
+      </label>
+    </div>
+    <div id="bl-notice" class="bl-notice" role="status" aria-live="polite"></div>
+    <div class="bl-grid">
+      <section class="bl-panel">
+        <div class="bl-panel-head"><h2><i class="fa-solid fa-building-columns"></i> עסקים וחברות קיימים</h2><button class="btn btn-secondary btn-sm" id="bl-refresh" type="button"><i class="fa-solid fa-rotate"></i> רענון</button></div>
+        <p class="bl-sub">כל עסק נשמר בנפרד. בחירה ב״כניסה״ תפתח את הנתונים השמורים של אותו עסק.</p>
+        <div class="bl-table-wrap"><table class="bl-table"><thead><tr><th>שם העסק</th><th>סוג</th><th>שנת פעילות</th><th>מצב</th><th>פעולה</th></tr></thead><tbody id="bl-businesses-body"></tbody></table></div>
+        <div id="bl-empty" class="empty-state" style="display:none">לא נמצאו עסקים שמורים. אפשר ליצור עסק חדש או להתחיל מאחד מעסקי הדוגמה.</div>
+        <form class="bl-create-form" id="bl-create-form">
+          <div class="wide"><label for="bl-new-name">שם עסק / חברה חדשים</label><input id="bl-new-name" type="text" maxlength="60" placeholder="למשל: חברת אורנים בע״מ" required=""></div>
+          <div><label for="bl-new-type">סוג העסק</label><select id="bl-new-type"><option value="company">חברה בע״מ</option><option value="amuta">עמותה / מלכ״ר</option><option value="authorized">עוסק מורשה</option><option value="exempt">עוסק פטור</option><option value="small">בעל עסק זעיר</option></select></div>
+          <div><label for="bl-new-id">מספר מזהה (רשות)</label><input id="bl-new-id" inputmode="numeric" maxlength="9" placeholder="מספר פיקטיבי/אמיתי"></div>
+          <button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus"></i> צור עסק</button>
+        </form>
+      </section>
+      <section class="bl-panel">
+        <div class="bl-panel-head"><h2><i class="fa-solid fa-flask"></i> עסקי דוגמה — שנת 2025 כברירת מחדל</h2></div>
+        <p class="bl-sub">עסקים פיקטיביים לצורך בדיקת מסכים, דוחות, סוג מסמכים וסיווג עסק. בחברה לדוגמה יש 2,000 פקודות יומן מאוזנות; בדוגמאות האחרות נוצרות 80 פקודות כדי להדגים את ההבדלים בלי למלא את אחסון הדפדפן.</p>
+        <div class="bl-table-wrap"><table class="bl-table"><thead><tr><th>סוג עסק</th><th>שם דוגמה</th><th>נתוני בדיקה</th><th>פעולה</th></tr></thead><tbody id="bl-demos-body"></tbody></table></div>
+        <div class="btn-row" style="margin-top:1rem">
+          <button class="btn btn-primary" id="bl-create-all" type="button"><i class="fa-solid fa-layer-group"></i> צור / עדכן את כל חמשת עסקי הדוגמה</button>
+          <button class="btn btn-secondary" id="bl-enter-active" type="button"><i class="fa-solid fa-right-to-bracket"></i> כניסה לעסק הנוכחי</button>
+        </div>
+      </section>
+    </div>
+    <div class="bl-footer">כל הנתונים בעסקי הדוגמה פיקטיביים ומסומנים כנתוני הדגמה. שנת המס המוגדרת בנתוני הדוגמה היא 2025. הנתונים מיועדים להתנסות בלבד ואינם מסמכים חשבונאיים רשמיים.</div>
+  </div>
+</div>
+
+
+<aside>
+    <div class="sidebar-brand">
+        <i class="fa-solid fa-calculator"></i> פינקסלי · Pinkasly
+        <small id="brand-business"></small>
+    </div>
+    <ul class="sidebar-menu">
+        <li class="sidebar-item active" data-target="dashboard-screen"><a><i class="fa-solid fa-chart-pie"></i> לוח בקרה</a></li>
+        <li class="sidebar-item" data-target="documents-screen"><a><i class="fa-solid fa-file-invoice"></i> הפקת מסמכים</a></li>
+        <li class="sidebar-item" data-target="transactions-screen"><a><i class="fa-solid fa-list"></i> תנועות</a></li>
+        <li class="sidebar-item" data-target="collections-screen"><a><i class="fa-solid fa-hand-holding-dollar"></i> גבייה וחובות <span class="nav-dot" id="nav-late" style="display: none;"></span></a></li>
+        <li class="sidebar-item" data-target="inventory-screen"><a><i class="fa-solid fa-boxes-stacked"></i> מוצרים ומלאי <span class="nav-dot" id="nav-stock" style="display: none;"></span></a></li>
+        <li class="sidebar-item" data-target="contacts-screen"><a><i class="fa-solid fa-address-book"></i> לקוחות וספקים</a></li>
+        <li class="sidebar-item" data-target="tax-screen"><a><i class="fa-solid fa-scale-balanced"></i> מיסים ורשויות</a></li>
+        <li class="sidebar-item" data-target="vat-screen"><a><i class="fa-solid fa-file-invoice-dollar"></i> דוח מע״מ</a></li>
+        <li class="sidebar-item" data-target="periodic-screen"><a><i class="fa-solid fa-file-invoice-dollar"></i> מע״מ ושובר מקדמות</a></li>
+        <li class="sidebar-item" data-target="rptc-screen"><a><i class="fa-solid fa-file-pdf"></i> מרכז דוחות</a></li>
+        <li class="sidebar-item" data-target="reports-screen"><a><i class="fa-solid fa-scale-unbalanced"></i> דוחות כספיים</a></li>
+        <li class="sidebar-item" data-target="export-screen"><a><i class="fa-solid fa-file-export"></i> ייצוא נתונים</a></li>
+        <li class="sidebar-item" data-target="scan-screen"><a><i class="fa-solid fa-camera"></i> סריקת מסמכים</a></li>
+        <li class="sidebar-item" data-target="calendar-screen"><a><i class="fa-solid fa-calendar-days"></i> לוח שנה ומשימות</a></li>
+        <li class="sidebar-item" data-target="taxconn-screen"><a><i class="fa-solid fa-building-columns"></i> חיבור לרשות המסים</a></li>
+        <li class="sidebar-item" data-target="journal-screen"><a><i class="fa-solid fa-clock-rotate-left"></i> יומן תנועות</a></li>
+        <li class="sidebar-item" data-target="settings-screen"><a><i class="fa-solid fa-gear"></i> הגדרות וגיבוי</a></li>
+    </ul>
+</aside>
+
+<main>
+
+<div id="demo-banner" class="banner no-print" style="background: rgba(139, 92, 246, 0.12); border-color: rgb(139, 92, 246); display: none;"><i class="fa-solid fa-flask"></i> <span id="demo-banner-details"></span> אפשר לחזור לעסק אחר באמצעות כפתור ״בחירת עסק״.</div>
+
+<div id="backup-banner" class="banner no-print" style="display: none;">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    הנתונים נשמרים בדפדפן בלבד. מומלץ לייצא גיבוי מדי פעם ממסך "הגדרות וגיבוי".
+</div>
+<div id="business-mode-banner" class="banner no-print" style="display: block;" aria-live="polite"><i class="fa-solid fa-sliders"></i> <strong>מצב עסק פעיל: עוסק מורשה.</strong> עוסק מורשה: חישובי מע״מ עסקאות ותשומות פעילים לפי השיעור והתקופה שהוגדרו.</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div id="dashboard-screen" class="screen active print-target">
+    <header class="page-head">
+        <div>
+            <h1>לוח בקרה פיננסי</h1>
+            <div class="sub" id="current-date"></div>
+        </div>
+        <div style="min-width:240px;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-secondary" type="button" id="open-business-launcher"><i class="fa-solid fa-building"></i> בחירת עסק</button>
+            <select id="dash-period" aria-label="תקופה">
+                <option value="month">החודש הנוכחי</option>
+                <option value="bimonth">התקופה הדו-חודשית הנוכחית</option>
+                <option value="year">השנה הנוכחית</option>
+                <option value="demo-year">שנת העסק / הדוגמה</option>
+                <option value="all">הכול</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="stats-grid">
+        <div class="card stat-card"><div class="stat-info"><h3>הכנסות (נטו)</h3><p id="dash-income"></p></div><div class="stat-icon bg-green"><i class="fa-solid fa-arrow-trend-up"></i></div></div>
+        <div class="card stat-card"><div class="stat-info"><h3>הוצאות (נטו)</h3><p id="dash-expense"></p></div><div class="stat-icon bg-red"><i class="fa-solid fa-arrow-trend-down"></i></div></div>
+        <div class="card stat-card" id="vat-card"><div class="stat-info"><h3>מע״מ לתשלום / (להחזר)</h3><p id="dash-vat"></p></div><div class="stat-icon bg-purple"><i class="fa-solid fa-building-columns"></i></div></div>
+        <div class="card stat-card"><div class="stat-info"><h3>רווח לפני מס</h3><p id="dash-profit"></p></div><div class="stat-icon bg-blue"><i class="fa-solid fa-wallet"></i></div></div>
+        <div class="card stat-card"><div class="stat-info"><h3>חובות לקבל</h3><p id="dash-recv"></p></div><div class="stat-icon bg-amber"><i class="fa-solid fa-hourglass-half"></i></div></div>
+        <div class="card stat-card"><div class="stat-info"><h3>מתוכם באיחור</h3><p id="dash-over"></p></div><div class="stat-icon bg-red"><i class="fa-solid fa-bell"></i></div></div>
+        <div class="card stat-card"><div class="stat-info"><h3>מספר תנועות</h3><p id="dash-count"></p></div><div class="stat-icon bg-blue"><i class="fa-solid fa-list-check"></i></div></div>
+    </div>
+
+    <div class="two-col">
+        <div class="card">
+            <h2>הכנסות מול הוצאות לפי חודש (<span id="chart-year"></span>)</h2>
+            <div class="chart-box"><canvas id="monthly-chart" width="1378" height="288" style="display: block; box-sizing: border-box; height: 280px; width: 1338px;"></canvas></div>
+        </div>
+        <div class="card">
+            <h2>תנועות אחרונות</h2>
+            <div id="recent-list"></div>
+        </div>
+    </div>
+
+    <div class="two-eq">
+        <div class="card"><h2>התראות</h2><div id="alerts-list"></div></div>
+        <div class="card"><h2>מועדים קרובים</h2><div id="dash-deadlines"></div></div>
+    </div>
+</div>
+
+<!-- ============ DOCUMENTS ============ -->
+<div id="documents-screen" class="screen">
+    <header class="page-head"><h1>הפקת מסמכים</h1></header>
+    <div class="banner no-print" style="display:block">
+        <i class="fa-solid fa-circle-info"></i>
+        חשוב: המערכת הזו אינה תוכנת הנהלת חשבונות מאושרת על ידי רשות המסים. המסמכים שמופקים כאן מתאימים לשימוש פנימי ולטיוטות.
+        להפקת חשבוניות רשמיות יש להשתמש בתוכנה מאושרת או להתייעץ עם רואה חשבון.
+        מספר הקצאה מבקשים <a href="https://www.gov.il/he/service/request-assignment-number-for-tax-invoice" target="_blank" rel="noopener">באתר רשות המסים</a>.
+    </div>
+    <div class="content-split">
+        <div class="card">
+            <h2 id="doc-form-title">מסמך חדש</h2>
+            <form id="doc-form" autocomplete="off">
+                <div class="form-row">
+                    <div class="form-group"><label for="doc-kind">סוג מסמך</label><select id="doc-kind"><option value="invoice">חשבונית מס</option><option value="invoice_receipt">חשבונית מס קבלה</option><option value="receipt">קבלה</option><option value="credit">חשבונית מס זיכוי</option><option value="quote">הצעת מחיר</option></select></div>
+                    <div class="form-group"><label for="doc-number">מספר</label><input id="doc-number" readonly=""></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="doc-date">תאריך</label><input type="date" id="doc-date" required=""></div>
+                    <div class="form-group"><label for="doc-contact">לקוח</label><input type="text" id="doc-contact" list="contacts-list" required="" maxlength="80"></div>
+                </div>
+
+                <div class="form-group" id="doc-link-box" style="display:none">
+                    <label for="doc-link">חשבונית שמשולמת</label>
+                    <select id="doc-link"></select>
+                </div>
+                <div class="form-group" id="doc-pay-box" style="display:none">
+                    <label for="doc-pay">סכום שהתקבל</label>
+                    <input type="number" id="doc-pay" step="0.01" min="0.01">
+                </div>
+
+                <div id="doc-items-box">
+                    <label>שורות במסמך</label>
+                    <div id="doc-items"></div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="doc-add-item"><i class="fa-solid fa-plus"></i> הוסף שורה</button>
+                    <datalist id="products-list"></datalist>
+                    <div class="hint" id="doc-price-hint">המחיר בשורה הוא לפני מע״מ.</div>
+                </div>
+
+                <div class="form-row" style="margin-top:1rem">
+                    <div class="form-group" id="doc-vat-group"><label for="doc-vat-rate">שיעור מע״מ</label><select id="doc-vat-rate"><option value="0.18">18%</option><option value="0">0%</option></select></div>
+                    <div class="form-group" id="doc-terms-group"><label for="doc-terms">תנאי תשלום (ימים)</label><input type="number" id="doc-terms" min="0" max="365"></div>
+                    <div class="form-group" id="doc-method-group" style="display: none;"><label for="doc-method">אמצעי תשלום</label><select id="doc-method"><option>מזומן</option><option>העברה בנקאית</option><option>כרטיס אשראי</option><option>צ׳ק</option><option>ביט / פיי בוקס</option><option>אחר</option></select></div>
+                </div>
+                <div class="form-group" id="doc-alloc-group">
+                    <label for="doc-alloc">מספר הקצאה (אם נדרש)</label>
+                    <input type="text" id="doc-alloc" maxlength="30" inputmode="numeric">
+                    <div class="hint" id="doc-alloc-hint"></div>
+                </div>
+                <div class="form-group"><label for="doc-ref">הפניה (לא חובה)</label><input type="text" id="doc-ref" maxlength="100"></div>
+                <div class="form-group"><label for="doc-notes">הערות (לא חובה)</label><textarea id="doc-notes" rows="2" maxlength="400"></textarea></div>
+
+                <div id="doc-totals" style="font-weight:700;margin-bottom:1rem"></div>
+                <button class="btn btn-primary w-full" type="submit"><i class="fa-solid fa-file-circle-check"></i> הפק מסמך</button>
+                <button class="btn btn-secondary w-full" type="button" id="doc-reset" style="margin-top:.6rem">נקה טופס</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="filters">
+                <input type="text" id="doc-search" placeholder="חיפוש לפי לקוח או מספר">
+                <select id="doc-filter-kind"><option value="">כל סוגי המסמכים</option><option value="invoice">חשבונית מס</option><option value="invoice_receipt">חשבונית מס קבלה</option><option value="receipt">קבלה</option><option value="credit">חשבונית מס זיכוי</option><option value="deal">חשבונית עסקה</option><option value="quote">הצעת מחיר</option></select>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>מספר</th><th>סוג</th><th>תאריך</th><th>לקוח</th><th>סה״כ</th><th></th></tr></thead>
+                    <tbody id="docs-body"></tbody>
+                </table>
+            </div>
+            <p class="hint">מסמכים שהופקו אינם נמחקים כדי לשמור על רצף מספור. לביטול חשבונית מפיקים חשבונית זיכוי.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ============ TRANSACTIONS ============ -->
+<div id="transactions-screen" class="screen">
+    <header class="page-head"><h1>ניהול תנועות</h1></header>
+
+    <div class="content-split">
+        <div class="card">
+            <h2 id="form-title">הוספת תנועה</h2>
+            <form id="transaction-form" autocomplete="off">
+                <input type="hidden" id="tx-id">
+                <div class="form-group">
+                    <label for="tx-type">סוג תנועה</label>
+                    <select id="tx-type">
+                        <option value="הכנסה">הכנסה</option>
+                        <option value="הוצאה">הוצאה</option>
+                        <option value="זיכוי">זיכוי ללקוח (הפחתת הכנסה)</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="tx-date">תאריך</label><input type="date" id="tx-date" required=""></div>
+                    <div class="form-group"><label for="tx-doc">אסמכתא</label><input type="text" id="tx-doc" required="" maxlength="40"></div>
+                </div>
+                <div class="form-group">
+                    <label for="tx-value-date">תאריך ערך (לא חובה)</label>
+                    <input type="date" id="tx-value-date">
+                </div>
+                <div class="form-group">
+                    <label for="tx-contact">לקוח / ספק</label>
+                    <input type="text" id="tx-contact" list="contacts-list" required="" maxlength="80">
+                    <datalist id="contacts-list"></datalist>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="tx-amount">סכום כולל מע״מ</label><input type="number" id="tx-amount" step="0.01" min="0.01" required=""></div>
+                    <div class="form-group" id="vat-rate-group"><label for="tx-vat-rate">שיעור מע״מ</label><select id="tx-vat-rate"><option value="0.18">18%</option><option value="0">0%</option></select></div>
+                </div>
+                <div class="form-group" id="tx-category-group" style="display: none;">
+                    <label for="tx-category">קטגוריית הוצאה</label>
+                    <select id="tx-category"><option value="כללי">כללי</option><option value="רכב ודלק">רכב ודלק</option><option value="תקשורת">תקשורת</option><option value="משרד וציוד">משרד וציוד</option><option value="שיווק ופרסום">שיווק ופרסום</option><option value="שכירות ואחזקה">שכירות ואחזקה</option><option value="ביטוח">ביטוח</option><option value="שירותים מקצועיים">שירותים מקצועיים</option><option value="קניית סחורה">קניית סחורה</option><option value="נכסים קבועים">נכסים קבועים</option><option value="נסיעות ואירוח">נסיעות ואירוח</option><option value="אחר">אחר</option></select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" id="tx-status-group">
+                        <label for="tx-status">מצב תשלום</label>
+                        <select id="tx-status"><option value="paid">שולם</option><option value="unpaid">טרם שולם</option></select>
+                    </div>
+                    <div class="form-group" id="tx-method-group">
+                        <label for="tx-method">אמצעי תשלום</label>
+                        <select id="tx-method"><option value="מזומן">מזומן</option><option value="העברה בנקאית">העברה בנקאית</option><option value="כרטיס אשראי">כרטיס אשראי</option><option value="צ׳ק">צ׳ק</option><option value="ביט / פיי בוקס">ביט / פיי בוקס</option><option value="אחר">אחר</option></select>
+                    </div>
+                    <div class="form-group" id="tx-due-group" style="display: none;">
+                        <label for="tx-due">מועד פירעון</label>
+                        <input type="date" id="tx-due">
+                    </div>
+                </div>
+                <div class="form-group" id="tx-alloc-group" style="display: none;">
+                    <label for="tx-alloc">מספר הקצאה מהספק (אם יש)</label>
+                    <input type="text" id="tx-alloc" maxlength="30" inputmode="numeric">
+                </div>
+                <details id="tx-adv" style="display: none;">
+                    <summary>הגדרות הכרה (להוצאות)</summary>
+                    <div class="form-row">
+                        <div class="form-group"><label for="tx-vat-rec">אחוז מע״מ תשומות מוכר</label><input type="number" id="tx-vat-rec" min="0" max="100" step="1" value="100"></div>
+                        <div class="form-group"><label for="tx-tax-rec">אחוז הוצאה מוכרת למס הכנסה</label><input type="number" id="tx-tax-rec" min="0" max="100" step="1" value="100"></div>
+                    </div>
+                    <div class="hint">לדוגמה: הוצאות רכב והוצאות מעורבות מוכרות רק חלקית. את האחוזים הנכונים קובעים לפי הדין או לפי רואה החשבון.</div>
+                </details>
+                <div class="form-group"><label for="tx-notes">הערות (לא חובה)</label><input type="text" id="tx-notes" maxlength="200"></div>
+                <div id="tx-preview" class="hint" style="margin-bottom:1rem"></div>
+                <button class="btn btn-primary w-full" type="submit" id="tx-submit"><i class="fa-solid fa-plus"></i> הוסף תנועה</button>
+                <button class="btn btn-secondary w-full" type="button" id="tx-cancel" style="display:none;margin-top:.6rem">ביטול עריכה</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="filters">
+                <input type="text" id="search-transactions" placeholder="חיפוש לפי לקוח, מסמך או הערה">
+                <select id="filter-type">
+                    <option value="">כל הסוגים</option>
+                    <option value="הכנסה">הכנסות</option>
+                    <option value="הוצאה">הוצאות</option>
+                    <option value="זיכוי">זיכויים</option>
+                </select>
+                <select id="filter-status">
+                    <option value="">כל המצבים</option>
+                    <option value="open">פתוחות</option>
+                    <option value="paid">שולמו</option>
+                </select>
+                <input type="date" id="filter-from" aria-label="מתאריך" title="מתאריך">
+                <input type="date" id="filter-to" aria-label="עד תאריך" title="עד תאריך">
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="date">תאריך ⇅</th>
+                            <th>תאריך ערך</th>
+                            <th class="sortable" data-sort="doc">מסמך ⇅</th>
+                            <th class="sortable" data-sort="contact">לקוח / ספק ⇅</th>
+                            <th>סוג</th>
+                            <th class="sortable" data-sort="net">נטו ⇅</th>
+                            <th class="sortable" data-sort="vat">מע״מ ⇅</th>
+                            <th class="sortable" data-sort="total">סה״כ ⇅</th>
+                            <th>מצב</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-body"></tbody>
+                    <tfoot id="transactions-foot"></tfoot>
+                </table>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-secondary" id="btn-export-csv"><i class="fa-solid fa-file-csv"></i> ייצוא CSV</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ COLLECTIONS ============ -->
+<div id="collections-screen" class="screen">
+    <header class="page-head">
+        <h1>גבייה וחובות</h1>
+        <div style="min-width:220px">
+            <select id="col-kind" aria-label="סוג חוב">
+                <option value="income">חובות לקבל מלקוחות</option>
+                <option value="expense">חובות לספקים</option>
+            </select>
+        </div>
+    </header>
+    <div class="stats-grid" id="aging-cards"></div>
+    <div class="card">
+        <div class="table-container">
+            <table>
+                <thead><tr><th>פירעון</th><th>צד שני</th><th>מסמך</th><th>סה״כ</th><th>שולם</th><th>יתרה</th><th>איחור</th><th></th></tr></thead>
+                <tbody id="collections-body"></tbody>
+                <tfoot id="collections-foot"></tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============ INVENTORY ============ -->
+<div id="inventory-screen" class="screen">
+    <header class="page-head"><h1>מוצרים, שירותים ומלאי</h1></header>
+    <div class="content-split">
+        <div class="card">
+            <h2 id="product-form-title">הוספת פריט</h2>
+            <form id="product-form" autocomplete="off">
+                <input type="hidden" id="p-id">
+                <div class="form-row">
+                    <div class="form-group"><label for="p-kind">סוג</label><select id="p-kind"><option value="product">מוצר (עם מלאי)</option><option value="service">שירות</option></select></div>
+                    <div class="form-group"><label for="p-sku">מק״ט (לא חובה)</label><input type="text" id="p-sku" maxlength="30"></div>
+                </div>
+                <div class="form-group"><label for="p-name">שם</label><input type="text" id="p-name" required="" maxlength="80"></div>
+                <div class="form-row">
+                    <div class="form-group"><label for="p-price">מחיר מכירה</label><input type="number" id="p-price" step="0.01" min="0" required=""></div>
+                    <div class="form-group"><label for="p-cost">עלות (לא חובה)</label><input type="number" id="p-cost" step="0.01" min="0"></div>
+                </div>
+                <div class="hint" style="margin-bottom:1rem">מחיר המכירה לפני מע״מ (עבור עוסק מורשה).</div>
+                <div class="form-row" id="p-stock-row">
+                    <div class="form-group"><label for="p-stock">כמות במלאי</label><input type="number" id="p-stock" step="0.01" value="0"></div>
+                    <div class="form-group"><label for="p-min">סף התראת מלאי</label><input type="number" id="p-min" step="0.01" min="0" value="0"></div>
+                </div>
+                <button class="btn btn-primary w-full" type="submit" id="p-submit"><i class="fa-solid fa-plus"></i> הוסף פריט</button>
+                <button class="btn btn-secondary w-full" type="button" id="p-cancel" style="display:none;margin-top:.6rem">ביטול עריכה</button>
+            </form>
+        </div>
+        <div class="card">
+            <div class="filters"><input type="text" id="p-search" placeholder="חיפוש לפי שם או מק״ט"></div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>מק״ט</th><th>שם</th><th>מחיר</th><th>עלות</th><th>רווחיות</th><th>מלאי</th><th></th></tr></thead>
+                    <tbody id="products-body"></tbody>
+                    <tfoot id="products-foot"></tfoot>
+                </table>
+            </div>
+            <p class="hint">המלאי יורד אוטומטית בהפקת חשבונית ועולה בחשבונית זיכוי, כשבוחרים פריט מהרשימה בשורת המסמך.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ============ CONTACTS ============ -->
+<div id="contacts-screen" class="screen">
+    <header class="page-head"><h1>לקוחות וספקים</h1></header>
+    <div class="content-split">
+        <div class="card">
+            <h2>הוספת איש קשר</h2>
+            <form id="contact-form" autocomplete="off">
+                <div class="form-group"><label for="c-name">שם</label><input type="text" id="c-name" required="" maxlength="80"></div>
+                <div class="form-group"><label for="c-id">ח.פ. / ע.מ. / ת.ז. (לא חובה)</label><input type="text" id="c-id" maxlength="20" inputmode="numeric"></div>
+                <div class="form-group"><label for="c-phone">טלפון (לא חובה)</label><input type="tel" id="c-phone" maxlength="20"></div>
+                <div class="form-group"><label for="c-address">כתובת (לא חובה)</label><input type="text" id="c-address" maxlength="120"></div>
+                <button class="btn btn-primary w-full" type="submit"><i class="fa-solid fa-plus"></i> הוסף</button>
+            </form>
+            <p class="hint" style="margin-top:1rem">איש קשר מתווסף אוטומטית גם כשמזינים שם חדש בתנועה או במסמך.</p>
+        </div>
+        <div class="card">
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>שם</th><th>מזהה</th><th>טלפון</th><th>הכנסות</th><th>הוצאות</th><th></th></tr></thead>
+                    <tbody id="contacts-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ TAX ============ -->
+<div id="tax-screen" class="screen">
+    <header class="page-head">
+        <h1>מיסים וחובות לרשויות</h1>
+        <div style="min-width:160px"><select id="tax-year" aria-label="שנה"></select></div>
+    </header>
+    <div class="banner" style="display:block">
+        <i class="fa-solid fa-circle-info"></i>
+        החישובים כאן הם הערכה בלבד, מבוססים על נתוני 2026 ועל התנועות שהזנת. הם אינם מחליפים חישוב של רואה חשבון או הודעת רשות המסים.
+    </div>
+    <div class="stats-grid" id="tax-cards"></div>
+    <div id="exempt-box" class="card" style="display:none;margin-bottom:1.5rem"></div>
+    <div class="two-col" style="grid-template-columns:1.4fr 1fr">
+        <div class="card">
+            <h2>פירוט הערכת מס</h2>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>סעיף</th><th>תחזית שנתית</th><th>שנצבר עד היום</th></tr></thead>
+                    <tbody id="tax-table"></tbody>
+                </table>
+            </div>
+            <p class="hint" id="tax-note"></p>
+        </div>
+        <div class="card">
+            <h2>מועדים קרובים</h2>
+            <div id="deadlines-list"></div>
+        </div>
+    </div>
+    <div class="content-split">
+        <div class="card">
+            <h2>רישום תשלום לרשות</h2>
+            <form id="auth-form" autocomplete="off">
+                <div class="form-group"><label for="a-date">תאריך</label><input type="date" id="a-date" required=""></div>
+                <div class="form-group">
+                    <label for="a-kind">רשות / סוג</label>
+                    <select id="a-kind"><option>מס הכנסה - מקדמה</option><option>ביטוח לאומי</option><option>מע״מ</option><option>אחר</option></select>
+                </div>
+                <div class="form-group"><label for="a-amount">סכום</label><input type="number" id="a-amount" step="0.01" min="0.01" required=""></div>
+                <div class="form-group"><label for="a-note">הערה</label><input type="text" id="a-note" maxlength="100"></div>
+                <button class="btn btn-primary w-full" type="submit"><i class="fa-solid fa-plus"></i> רשום תשלום</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2>תשלומים לרשויות בשנה הנבחרת</h2>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>תאריך</th><th>רשות</th><th>סכום</th><th>הערה</th><th></th></tr></thead>
+                    <tbody id="auth-body"></tbody>
+                    <tfoot id="auth-foot"></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ VAT REPORT ============ -->
+<div id="vat-screen" class="screen">
+    <header class="page-head">
+        <h1>דוח מע״מ לפי תקופות</h1>
+        <div class="no-print" style="display:flex;gap:.6rem">
+            <select id="vat-year" aria-label="שנה"></select>
+            <button class="btn btn-secondary" id="btn-print"><i class="fa-solid fa-print"></i> הדפסה</button>
+        </div>
+    </header>
+    <div class="card">
+        <p id="vat-note" class="hint" style="margin-bottom:1rem"></p>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>תקופה</th><th>עסקאות (נטו)</th><th>מע״מ עסקאות</th><th>תשומות (נטו)</th><th>מע״מ תשומות מוכר</th><th>מע״מ לתשלום / (להחזר)</th></tr>
+                </thead>
+                <tbody id="vat-body"></tbody>
+                <tfoot id="vat-foot"></tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============ PERIODIC VAT + ADVANCES ============ -->
+<div id="periodic-screen" class="screen">
+    <header class="page-head">
+        <h1>מע״מ ושובר מקדמות</h1>
+        <div class="no-print" style="display:flex;gap:.6rem;flex-wrap:wrap">
+            <select id="pr-year" aria-label="שנה"></select>
+            <select id="pr-period" aria-label="תקופה"><option value="0">ינואר–פברואר</option><option value="1">מרץ–אפריל</option><option value="2">מאי–יוני</option><option value="3">יולי–אוגוסט</option><option value="4">ספטמבר–אוקטובר</option><option value="5">נובמבר–דצמבר</option></select>
+            <button class="btn btn-secondary" id="pr-print"><i class="fa-solid fa-print"></i> הדפסה</button>
+        </div>
+    </header>
+    <div class="pr-summary no-print">
+        <div class="pr-kpi">
+            <div class="pr-kpi-l" id="pr-due-l">מע״מ לתשלום</div>
+            <div class="pr-kpi-v" id="pr-due"></div>
+            <div class="pr-kpi-s">תקופת הדיווח: <span id="pr-label"></span></div>
+            <div class="btn-row">
+                <a class="btn btn-primary" href="https://www.gov.il/he/service/reporting-or-payment-of-vat-reports" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> דיווח ותשלום באתר הרשות</a>
+                <button class="btn btn-secondary" type="button" id="pr-copy-vat"><i class="fa-regular fa-copy"></i> העתקת הסכום</button>
+                <button class="btn btn-secondary" type="button" id="pr-form-vat"><i class="fa-solid fa-file-lines"></i> טופס להדפסה</button>
+            </div>
+        </div>
+        <div class="pr-kpi adv">
+            <div class="pr-kpi-l">מקדמת מס הכנסה</div>
+            <div class="pr-kpi-v" id="pr-total"></div>
+            <div class="pr-kpi-s">תקופת הדיווח: <span id="pr-label2"></span></div>
+            <div class="btn-row">
+                <a class="btn btn-primary" href="https://www.gov.il/he/service/itc-payment-online-incometax" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> דיווח ותשלום באתר הרשות</a>
+                <button class="btn btn-secondary" type="button" id="pr-copy-adv"><i class="fa-regular fa-copy"></i> העתקת הסכום</button>
+                <button class="btn btn-secondary" type="button" id="pr-form-adv"><i class="fa-solid fa-file-lines"></i> שובר להדפסה</button>
+            </div>
+        </div>
+    </div>
+    <div class="pr-sheets">
+        <section class="frm">
+            <div class="frm-top"><div><h1>דוח מע״מ</h1><div class="frm-sub">עסקאות ותשומות בתקופה</div></div></div>
+            <table>
+                <thead><tr><th>שורה</th><th>תיאור</th><th>היקף (ללא מע״מ)</th><th>מע״מ</th></tr></thead>
+                <tbody>
+                    <tr><td class="ln">1</td><td>עסקאות חייבות במע״מ</td><td class="n" id="pr-taxable"></td><td class="n" id="pr-out"></td></tr>
+                    <tr><td class="ln">2</td><td>עסקאות פטורות / בשיעור אפס</td><td class="n" id="pr-exempt"></td><td class="n">—</td></tr>
+                    <tr class="sum"><td class="ln">3</td><td>סה״כ עסקאות</td><td class="n" id="pr-v-turn"></td><td class="n" id="pr-out2"></td></tr>
+                    <tr><td class="ln">4</td><td>תשומות: ציוד ונכסים קבועים</td><td class="n">—</td><td class="n" id="pr-fixed"></td></tr>
+                    <tr><td class="ln">5</td><td>תשומות אחרות</td><td class="n">—</td><td class="n" id="pr-other"></td></tr>
+                    <tr class="sum"><td class="ln">6</td><td>סה״כ מס תשומות</td><td class="n">—</td><td class="n" id="pr-v-inputs"></td></tr>
+                    <tr class="final"><td class="ln">7</td><td colspan="2" id="pr-due-l2">מע״מ לתשלום (3 פחות 6)</td><td class="n" id="pr-due2"></td></tr>
+                </tbody>
+            </table>
+            <div class="frm-pay">ביטוח לאומי לתקופה (הערכה לפי הרווח עד היום): <strong id="pr-ni"></strong></div>
+        </section>
+        <section class="frm">
+            <div class="frm-top"><div><h1>שובר מקדמות</h1><div class="frm-sub">מקדמת מס הכנסה לפי אחוז מהמחזור</div></div></div>
+            <table>
+                <thead><tr><th>שורה</th><th>תיאור</th><th>סכום / שיעור</th></tr></thead>
+                <tbody>
+                    <tr><td class="ln">1</td><td>מחזור עסקי בתקופה</td><td class="n" id="pr-turnover"></td></tr>
+                    <tr><td class="ln">2</td><td>שיעור המקדמה (לפי הודעת פקיד השומה)</td><td class="n"><input type="number" id="pr-rate" step="0.01" min="0" max="100" aria-label="שיעור המקדמה באחוזים"> %</td></tr>
+                    <tr class="sum"><td class="ln">3</td><td>מקדמה מחושבת</td><td class="n" id="pr-adv"></td></tr>
+                    <tr><td class="ln">4</td><td>הכנסות שנוכה מהן מס במקור</td><td class="n"><input type="number" id="pr-wbase" step="0.01" min="0" placeholder="0.00" aria-label="הכנסות שנוכה מהן מס"></td></tr>
+                    <tr><td class="ln">5</td><td>מס שנוכה במקור</td><td class="n"><input type="number" id="pr-wtax" step="0.01" min="0" placeholder="0.00" aria-label="מס שנוכה במקור"></td></tr>
+                    <tr class="final"><td class="ln">6</td><td>מקדמה לתשלום (3 פחות 5)</td><td class="n" id="pr-total2"></td></tr>
+                </tbody>
+            </table>
+            <div class="frm-pay">שיעור המקדמה נקבע בהודעה מפקיד השומה. מס שנוכה במקור מופחת מהמקדמה.</div>
+        </section>
+    </div>
+    <p class="hint no-print">התשלום עצמו מתבצע באתר רשות המסים (נדרשת הזדהות שם). הסכומים כאן הם חישוב עזר, ואפשר להעתיק אותם ולהדביק באתר.</p>
+    <p class="hint no-print" id="pr-note"></p>
+</div>
+
+<!-- ============ FINANCIAL REPORTS ============ -->
+<div id="reports-screen" class="screen">
+    <header class="page-head">
+        <h1>דוח רווח והפסד ומאזן</h1>
+        <div class="no-print" style="display:flex;gap:.6rem">
+            <select id="rp-year" aria-label="שנה"></select>
+            <button class="btn btn-secondary" id="rp-print"><i class="fa-solid fa-print"></i> הדפסה</button>
+        </div>
+    </header>
+    <div class="card">
+        <h2>דוח רווח והפסד</h2>
+        <div class="table-container"><table>
+            <thead><tr><th>סעיף</th><th id="pl-h1"></th><th id="pl-h2"></th></tr></thead>
+            <tbody id="pl-body"></tbody>
+        </table></div>
+        <p class="hint" id="pl-note" style="margin-top:.8rem"></p>
+    </div>
+    <div class="card">
+        <h2 id="bs-title"></h2>
+        <div class="form-group no-print" style="max-width:320px"><label for="rp-opening">יתרת פתיחה (מזומן/בנק) והון פתיחה</label><input type="number" id="rp-opening" step="0.01"><div class="hint">היתרה בעסק ביום תחילת השימוש במערכת. משמשת כנקודת מוצא למאזן.</div></div>
+        <div class="table-container"><table>
+            <thead><tr><th>סעיף</th><th>סכום</th></tr></thead>
+            <tbody id="bs-body"></tbody>
+        </table></div>
+        <p class="hint" id="bs-note" style="margin-top:.8rem"></p>
+    </div>
+</div>
+
+<!-- ============ REPORTS CENTER ============ -->
+<div id="rptc-screen" class="screen">
+    <header class="page-head">
+        <h1>מרכז דוחות</h1>
+        <div class="no-print" style="display:flex;gap:.6rem;flex-wrap:wrap">
+            <select id="rpt-year" aria-label="שנה"></select>
+            <select id="rpt-range" aria-label="טווח"><option value="full">כל השנה</option><option value="q1">רבעון 1</option><option value="q2">רבעון 2</option><option value="q3">רבעון 3</option><option value="q4">רבעון 4</option></select>
+            <select id="rpt-period" aria-label="תקופת דיווח (מע״מ ומקדמות)"><option value="0">ינואר–פברואר</option><option value="1">מרץ–אפריל</option><option value="2">מאי–יוני</option><option value="3">יולי–אוגוסט</option><option value="4">ספטמבר–אוקטובר</option><option value="5">נובמבר–דצמבר</option></select>
+        </div>
+    </header>
+    <p class="hint no-print" style="margin-bottom:1rem">השנה והטווח חלים על הדוחות הכלליים. דוח מע״מ ודוח מקדמות משתמשים בתקופת הדיווח (הבחירה השלישית). כל דוח נפתח לתצוגה ואפשר להדפיס או לשמור כ-PDF.</p>
+    <div class="ex-grid">
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-file-pdf"></i></div><div class="ex-body"><h3>דוח מע״מ</h3><p class="hint">דוח תקופתי עם עסקאות, תשומות ופירוט.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-rpt="vat"><i class="fa-solid fa-eye"></i> הצגה והדפסה</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-file-pdf"></i></div><div class="ex-body"><h3>דוח מקדמות למס הכנסה</h3><p class="hint">שובר מקדמות לפי אחוז מהמחזור.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-rpt="adv"><i class="fa-solid fa-eye"></i> הצגה והדפסה</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-file-pdf"></i></div><div class="ex-body"><h3>דוח רווח והפסד</h3><p class="hint">הכנסות והוצאות מול השנה הקודמת.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-rpt="pl"><i class="fa-solid fa-eye"></i> הצגה והדפסה</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-chart-line"></i></div><div class="ex-body"><h3>דאשבורד פריטים</h3><p class="hint">הפריטים המובילים, רווחיות ומלאי נמוך.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-rpt="items-dash"><i class="fa-solid fa-eye"></i> הצגה והדפסה</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-table"></i></div><div class="ex-body"><h3>דוח מכירות פריטים</h3><p class="hint">כמות, הכנסה ורווח לכל פריט.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-rpt="items-sales"><i class="fa-solid fa-eye"></i> הצגה והדפסה</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-user-clock"></i></div><div class="ex-body"><h3>דוח חייבים</h3><p class="hint">יתרות לקוחות לפי גיל החוב.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-rpt="debtors"><i class="fa-solid fa-eye"></i> הצגה והדפסה</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-file-pdf"></i></div><div class="ex-body"><h3>דוח הכנסות</h3><p class="hint">הכנסות לפי חודש ולפי לקוח.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-rpt="income"><i class="fa-solid fa-eye"></i> הצגה והדפסה</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-receipt"></i></div><div class="ex-body"><h3>דוח הוצאות</h3><p class="hint">הוצאות לפי קטגוריה וספק.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-rpt="expenses"><i class="fa-solid fa-eye"></i> הצגה והדפסה</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-list-ol"></i></div><div class="ex-body"><h3>יומן תנועות כרונולוגי</h3><p class="hint">כל התנועות לפי תאריך עם יתרה מצטברת.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-rpt="ledger"><i class="fa-solid fa-eye"></i> הצגה והדפסה</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-file-invoice-dollar"></i></div><div class="ex-body"><h3>דוח שנתי למס הכנסה – טופס 1301</h3><p class="hint">דף עזר להגשת הדוח השנתי ליחיד: הכנסה מעסק, מחזור, ניכויים, זיכויים ויתרה.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-rpt="f1301"><i class="fa-solid fa-eye"></i> הצגה והדפסה</button></div></div></div>
+    </div>
+</div>
+
+<!-- ============ EXPORT ============ -->
+<div id="export-screen" class="screen">
+    <header class="page-head">
+        <h1>ייצוא נתונים</h1>
+        <div class="no-print" style="display:flex;gap:.6rem"><select id="ex-year" aria-label="שנה"></select></div>
+    </header>
+    <div class="ex-grid">
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-user-tie"></i></div><div class="ex-body"><h3>מנהל חשבונות</h3><p class="hint">חבילת ZIP אחת לרואה החשבון: חוברת אקסל, תנועות יומן, כל המסמכים, קבצי מבנה אחיד וגיבוי מלא.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-ex="accountant"><i class="fa-solid fa-download"></i> הורדת חבילה</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-copy"></i></div><div class="ex-body"><h3>ייצוא מסמכים</h3><p class="hint">כל המסמכים של השנה בקובץ אחד להדפסה או שמירה כ-PDF, או רשימת מסמכים ב-CSV.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-ex="docs-html"><i class="fa-solid fa-download"></i> מסמכים להדפסה (HTML)</button><button class="btn btn-secondary" type="button" data-ex="docs-csv"><i class="fa-solid fa-download"></i> רשימה (CSV)</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-calculator"></i></div><div class="ex-body"><h3>מבנה קבצים אחיד</h3><p class="hint">קבצי INI.TXT ו-BKMVDATA.TXT לפי הוראות רשות המסים.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-ex="uniform"><i class="fa-solid fa-download"></i> הורדת ZIP</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-calculator"></i></div><div class="ex-body"><h3>חשבשבת</h3><p class="hint">קובץ אקסל של תנועות יומן לייבוא תנועות ב-ODBC עם מיפוי עמודות.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-ex="hash"><i class="fa-solid fa-download"></i> הורדת אקסל</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-calculator"></i></div><div class="ex-body"><h3>רווחית</h3><p class="hint">קובץ CSV של תנועות יומן (עברית, UTF-8) לייבוא עם מיפוי עמודות.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-ex="revachit"><i class="fa-solid fa-download"></i> הורדת CSV</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-calculator"></i></div><div class="ex-body"><h3>ארדני</h3><p class="hint">קובץ CSV של תנועות יומן (עברית, UTF-8) לייבוא עם מיפוי עמודות.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-ex="ardani"><i class="fa-solid fa-download"></i> הורדת CSV</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-calculator"></i></div><div class="ex-body"><h3>פריוריטי</h3><p class="hint">קובץ טקסט מופרד בטאבים בקידוד עברית Windows, לטעינה לטבלת הטעינה.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-ex="priority"><i class="fa-solid fa-download"></i> הורדת TXT</button></div></div></div>
+        <div class="card ex-card"><div class="ex-ico"><i class="fa-solid fa-file-excel"></i></div><div class="ex-body"><h3>אקסל</h3><p class="hint">חוברת אקסל עם גיליונות: סיכום, תנועות, מסמכים, שורות, מע״מ, רווח והפסד, לקוחות, מוצרים ותשלומים.</p><div class="btn-row" style="margin:.6rem 0 0"><button class="btn btn-primary" type="button" data-ex="excel"><i class="fa-solid fa-download"></i> הורדת אקסל</button></div></div></div>
+    </div>
+    <div class="card">
+        <h2>מפתחות חשבון לייצוא יומן</h2>
+        <p class="hint" style="margin-bottom:.8rem">קבצי חשבשבת, רווחית, ארדני ופריוריטי הם תנועות יומן בכפל (חובה / זכות). התאם את מפתחות החשבון לתוכנית החשבונות שלך. הוצאות מקבלות מפתח לפי קטגוריה (הבסיס + 10, 20 ...).</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem"><div class="form-group" style="margin:0"><label for="ex-acct-bank">קופה / בנק</label><input type="text" id="ex-acct-bank" maxlength="12" inputmode="numeric"></div><div class="form-group" style="margin:0"><label for="ex-acct-customers">לקוחות</label><input type="text" id="ex-acct-customers" maxlength="12" inputmode="numeric"></div><div class="form-group" style="margin:0"><label for="ex-acct-suppliers">ספקים</label><input type="text" id="ex-acct-suppliers" maxlength="12" inputmode="numeric"></div><div class="form-group" style="margin:0"><label for="ex-acct-sales">מכירות והכנסות</label><input type="text" id="ex-acct-sales" maxlength="12" inputmode="numeric"></div><div class="form-group" style="margin:0"><label for="ex-acct-vatOut">מע״מ עסקאות</label><input type="text" id="ex-acct-vatOut" maxlength="12" inputmode="numeric"></div><div class="form-group" style="margin:0"><label for="ex-acct-vatIn">מע״מ תשומות</label><input type="text" id="ex-acct-vatIn" maxlength="12" inputmode="numeric"></div><div class="form-group" style="margin:0"><label for="ex-acct-taxAdv">מקדמות מס</label><input type="text" id="ex-acct-taxAdv" maxlength="12" inputmode="numeric"></div><div class="form-group" style="margin:0"><label for="ex-acct-expenses">הוצאות (בסיס)</label><input type="text" id="ex-acct-expenses" maxlength="12" inputmode="numeric"></div></div>
+        <p class="hint" style="margin-top:.8rem">הקבצים אינם בפורמט הקליטה הסגור של כל תוכנה: בקליטה יש למפות את העמודות (תאריך, אסמכתא, חשבון חובה, חשבון זכות, סכום, פרטים) בכלי הקליטה של התוכנה. מומלץ לבדוק קליטה על קובץ קטן לפני קליטה מלאה.</p>
+    </div>
+</div>
+
+<!-- ============ DOCUMENT SCAN ============ -->
+<div id="scan-screen" class="screen">
+    <header class="page-head"><h1>סריקת מסמכים</h1></header>
+    <style>
+    .sc-src{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1rem}
+    .sc-src .card{padding:1.1rem;text-align:center}.sc-src .card i.big{font-size:1.8rem;color:#4338ca;margin-bottom:.4rem}
+    .sc-src h3{margin:.2rem 0;font-size:1rem}.sc-src p{margin:.2rem 0 .7rem;font-size:.82rem;color:#6b7280;line-height:1.5}
+    .sc-drop{border:2px dashed #c7d2fe;border-radius:12px;padding:1rem;text-align:center;color:#6b7280;margin-bottom:1rem;background:#f8faff}.sc-drop.over{background:#eef2ff;border-color:#4338ca}
+    #sc-cam{display:none;margin-bottom:1rem;text-align:center}#sc-cam video{max-width:100%;max-height:60vh;border-radius:12px;background:#000}
+    .sc-item{display:grid;grid-template-columns:130px 1fr;gap:1rem;padding:1rem;margin-bottom:1rem;align-items:start}@media(max-width:700px){.sc-item{grid-template-columns:1fr}}
+    .sc-item img{width:100%;border-radius:8px;border:1px solid #e5e7eb;max-height:200px;object-fit:contain;background:#f9fafb}
+    .sc-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}.sc-f label{font-size:.78rem;color:#4b5563;display:block;margin-bottom:2px}
+    .sc-f input,.sc-f select{width:100%}.sc-f .miss input{border-color:#f59e0b;background:#fffbeb}
+    .sc-bar{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin:.4rem 0}.sc-bar div{height:6px;background:#4338ca;width:0}
+    .sc-st{font-size:.85rem;margin:.3rem 0}.sc-st.err{color:#dc2626}.sc-st.ok{color:#166534}
+    </style>
+    <div class="sc-src">
+        <div class="card"><i class="fa-solid fa-mobile-screen big"></i><h3>צילום בטלפון</h3><p>בטלפון נפתחת מצלמת המכשיר, מצלמים את המסמך ומיד נקלט.</p><button class="btn btn-primary" type="button" id="sc-btn-phone"><i class="fa-solid fa-camera"></i> צילום מסמך</button></div>
+        <div class="card"><i class="fa-solid fa-video big"></i><h3>מצלמה במחשב</h3><p>מצלמת רשת או מצלמה מחוברת – תצוגה חיה וצילום.</p><button class="btn btn-primary" type="button" id="sc-btn-cam"><i class="fa-solid fa-video"></i> פתיחת מצלמה</button></div>
+        <div class="card"><i class="fa-solid fa-print big"></i><h3>סורק / תיקיית סריקות</h3><p>הסורק שומר קבצים בתיקייה. בחרו את התיקייה והתוכנה תייבא רק קבצים חדשים.</p><button class="btn btn-primary" type="button" id="sc-btn-folder"><i class="fa-solid fa-folder-open"></i> בחירת תיקיית סורק</button></div>
+        <div class="card"><i class="fa-solid fa-images big"></i><h3>קבצים מהמחשב</h3><p>תמונות (JPG, PNG, WEBP) או PDF. אפשר לבחור כמה קבצים יחד.</p><button class="btn btn-primary" type="button" id="sc-btn-files"><i class="fa-solid fa-file-import"></i> בחירת קבצים</button></div>
+    </div>
+    <input type="file" id="sc-in-phone" accept="image/*" capture="environment" style="display:none">
+    <input type="file" id="sc-in-files" accept="image/*,application/pdf" multiple="" style="display:none">
+    <div id="sc-cam"><video id="sc-video" autoplay="" playsinline="" muted=""></video><div class="btn-row" style="justify-content:center;margin-top:.6rem"><button class="btn btn-primary" type="button" id="sc-shot"><i class="fa-solid fa-camera"></i> צילום</button><button class="btn btn-secondary" type="button" id="sc-cam-close">סגירה</button></div></div>
+    <div class="sc-drop" id="sc-drop"><i class="fa-solid fa-cloud-arrow-up"></i> אפשר גם לגרור לכאן תמונות או קבצי PDF</div>
+    <div class="hint" style="margin-bottom:1rem">זיהוי הטקסט (OCR) מתבצע בדפדפן שלכם בעזרת Tesseract.js ודורש חיבור לאינטרנט בפעם הראשונה (הורדת רכיבי זיהוי בעברית ובאנגלית). המסמך עצמו לא נשלח לשרת. הזיהוי אינו מושלם: <strong>בדקו כל שדה לפני ההוספה</strong>. המסמך נשמר כתנועה ביומן התנועות, והמקור הפיזי / הקובץ המקורי יש לשמור בנפרד.</div>
+    <div class="btn-row" id="sc-actions" style="display:none;margin-bottom:1rem"><button class="btn btn-primary" type="button" id="sc-add-all"><i class="fa-solid fa-check-double"></i> הוספת כל המסמכים שזוהו לתנועות</button><button class="btn btn-secondary" type="button" id="sc-clear">ניקוי הרשימה</button></div>
+    <div id="sc-list"></div>
+</div>
+
+<div id="calendar-screen" class="screen">
+    <header class="page-head"><h1>לוח שנה ומשימות</h1></header>
+    <style>
+    .cl-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.2rem;align-items:start}@media(max-width:1000px){.cl-grid{grid-template-columns:1fr}}
+    .cl-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem}.cl-nav h2{margin:0;font-size:1.2rem}
+    .cl-dow,.cl-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cl-dow div{text-align:center;font-size:.8rem;color:#6b7280;padding:.3rem 0}
+    .cl-day{min-height:78px;border:1px solid #e5e7eb;border-radius:8px;padding:.25rem .35rem;cursor:pointer;background:#fff;overflow:hidden;font-size:.78rem}
+    .cl-day:hover{border-color:#6366f1}.cl-day.out{background:#f9fafb;color:#9ca3af}.cl-day.today{border:2px solid #4338ca}.cl-day.sel{background:#eef2ff}
+    .cl-day b{display:block;font-size:.85rem}
+    .cl-ev{display:block;border-radius:4px;padding:0 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.72rem}
+    .cl-ev.tax{background:#fee2e2;color:#991b1b}.cl-ev.due{background:#fef3c7;color:#92400e}.cl-ev.pay{background:#dbeafe;color:#1e40af}.cl-ev.task{background:#dcfce7;color:#166534}.cl-ev.done{text-decoration:line-through;opacity:.6}
+    .cl-leg{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:.8rem;font-size:.8rem}.cl-leg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;background:var(--c)}
+    .cl-task{display:flex;align-items:flex-start;gap:.6rem;padding:.55rem 0;border-bottom:1px solid #eee}.cl-task.done .tt{text-decoration:line-through;color:#9ca3af}
+    .cl-task .tt{flex:1;font-weight:600}.cl-task small{display:block;font-weight:400;color:#6b7280}.cl-task .late{color:#dc2626}
+    .cl-pri-h{color:#dc2626}.cl-pri-m{color:#d97706}.cl-pri-l{color:#6b7280}
+    </style>
+    <div class="cl-grid">
+        <div class="card" style="padding:1.2rem">
+            <div class="cl-nav"><button class="btn btn-secondary btn-sm" id="cl-next" title="חודש הבא"><i class="fa-solid fa-chevron-right"></i></button><h2 id="cl-title"></h2><div><button class="btn btn-secondary btn-sm" id="cl-today">היום</button> <button class="btn btn-secondary btn-sm" id="cl-prev" title="חודש קודם"><i class="fa-solid fa-chevron-left"></i></button></div></div>
+            <div class="cl-dow"><div>א׳</div><div>ב׳</div><div>ג׳</div><div>ד׳</div><div>ה׳</div><div>ו׳</div><div>ש׳</div></div>
+            <div class="cl-days" id="cl-days"></div>
+            <div class="cl-leg"><span style="--c:#fca5a5">דיווחי מע״מ ומקדמות</span><span style="--c:#fcd34d">חובות לקבל (פירעון)</span><span style="--c:#93c5fd">תשלומים לספקים</span><span style="--c:#86efac">משימות</span></div>
+            <div id="cl-detail" style="margin-top:1rem"></div>
+        </div>
+        <div class="card" style="padding:1.2rem">
+            <h3 style="margin-top:0">משימות</h3>
+            <form id="cl-form" style="display:grid;gap:.5rem">
+                <input type="text" id="cl-title-in" placeholder="משימה חדשה..." maxlength="120" required="">
+                <div style="display:flex;gap:.5rem"><input type="date" id="cl-date-in" style="flex:1" required="">
+                <select id="cl-pri-in"><option value="m">עדיפות רגילה</option><option value="h">גבוהה</option><option value="l">נמוכה</option></select></div>
+                <input type="text" id="cl-notes-in" placeholder="הערות (לא חובה)" maxlength="200">
+                <button class="btn btn-primary" type="submit"><i class="fa-solid fa-plus"></i> הוספת משימה</button>
+            </form>
+            <div style="display:flex;gap:.4rem;margin:.9rem 0 .3rem"><button class="btn btn-secondary btn-sm" data-clf="open">פתוחות</button><button class="btn btn-secondary btn-sm" data-clf="done">הושלמו</button><button class="btn btn-secondary btn-sm" data-clf="all">הכל</button></div>
+            <div id="cl-tasks"></div>
+        </div>
+    </div>
+</div>
+
+<div id="taxconn-screen" class="screen">
+    <header class="page-head"><h1>חיבור לרשות המסים <i class="fa-solid fa-file-shield" style="color:var(--primary,#1e3a8a)"></i></h1></header>
+    <style>
+    .tc-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start}@media(max-width:900px){.tc-grid{grid-template-columns:1fr}}
+    .tc-card{padding:1.4rem 1.6rem;line-height:1.9}.tc-card h2{color:#4338ca;text-align:center;margin:0 0 .8rem;font-size:1.25rem}
+    .tc-st{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;border-radius:10px;margin:.8rem 0;font-weight:600}
+    .tc-st.warn{background:#fef3c7;color:#92400e}.tc-st.ok{background:#dcfce7;color:#166534}
+    .tc-chk{list-style:none;padding:0;margin:.6rem 0}.tc-chk li{display:flex;gap:.5rem;align-items:flex-start;margin:.35rem 0}
+    .tc-chk .y{color:#16a34a}.tc-chk .n{color:#dc2626}
+    .tc-opt{display:flex;gap:.6rem;align-items:flex-start;margin:.7rem 0;font-weight:600;cursor:pointer}.tc-opt input{margin-top:.5rem}
+    .tc-faq details{border-bottom:1px solid #e5e7eb;padding:.8rem 0}.tc-faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+    .tc-faq summary::after{content:'+';color:#4338ca;font-size:1.3rem;line-height:1}.tc-faq details[open] summary::after{content:'−'}
+    .tc-faq details p{margin:.6rem 0 0;color:#374151;line-height:1.8}
+    </style>
+    <div class="tc-grid">
+        <div>
+            <div class="card tc-card">
+                <p>החל מיוני 2026, חשבונית מס על עסקה בסכום העולה על <strong>5,000 ₪ לפני מע״מ</strong> מחייבת <strong>מספר הקצאה</strong> מרשות המסים. בלעדיו, הלקוח העוסק המורשה לא יוכל לנכות את מע״מ התשומות על החשבונית. מספר ההקצאה נועד לצמצם הנפקת חשבוניות פיקטיביות ולהבטיח קיזוז מע״מ בצורה חוקית.</p>
+                <p>מספר ההקצאה מתקבל מרשות המסים לפני הפקת החשבונית, ומופיע בראש המסמך. בתוכנה אפשר להזין אותו בעת הפקת החשבונית, או להוסיף אותו אחר כך מרשימת המסמכים.</p>
+                <div class="tc-st warn" id="tc-status"></div>
+                <div class="btn-row" style="justify-content:center">
+                    <a class="btn btn-primary" href="https://www.gov.il/he/service/request-assignment-number-for-tax-invoice" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-building-columns"></i> בקשת מספר הקצאה באתר רשות המסים</a>
+                </div>
+            </div>
+            <div class="card tc-card" style="margin-top:1.2rem">
+                <h2>חשוב לדעת</h2>
+                <p>אם מספר העוסק של העסק שונה ממספר תעודת הזהות איתו נרשמתם לאתר רשות המסים, יש לבצע רישום נציג מטעם העסק באתר רשות המסים לפי ההדרכה שבאתר.</p>
+                <ul class="tc-chk" id="tc-checks"></ul>
+                <div class="btn-row" style="justify-content:center">
+                    <a class="btn btn-secondary" href="https://www.gov.il/he/departments/israel_tax_authority" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> לאזור האישי ברשות המסים</a>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="card tc-card">
+                <h2>הגדרות הפקת מסמכים</h2>
+                <p class="hint">ההגדרות חלות על מסמכים שמופקים בתוכנה, ונשמרות לכל עסק בנפרד.</p>
+                <label class="tc-opt"><input type="checkbox" id="tc-noalloc"> אפשר הפקת מסמך ללא מספר הקצאה כשסכום החשבונית מעל הסף (תוצג אזהרה בלבד)</label>
+                <label class="tc-opt"><input type="checkbox" id="tc-noid"> אפשר הפקת מסמך ללקוחות ללא מספר ת.ז / ח.פ כשהסכום מעל הסף</label>
+            </div>
+            <div class="card tc-card tc-faq" style="margin-top:1.2rem">
+                <details><summary>מהו חוק ההתייעלות הכלכלית?</summary><p>חוק שנועד להילחם בהוצאת חשבוניות פיקטיביות. אחד מכליו הוא מספר הקצאה לחשבוניות מס גבוהות, כך שהרשות מכירה בחשבונית לפני שהלקוח מנכה בגינה מע״מ. הסף יורד בהדרגה: 20,000 ₪ עד סוף 2025, 10,000 ₪ מינואר 2026, ו-5,000 ₪ מיוני 2026 (הסכומים לפני מע״מ).</p></details>
+                <details><summary>מה תוקף החיבור בין מערכת החשבוניות לרשות המסים?</summary><p>חיבור ישיר (API) זמין רק לתוכנות שנרשמו ואושרו ברשות המסים. תוכנה זו אינה רשומה ואינה מחוברת אוטומטית: מספר ההקצאה מתקבל באתר הרשות ומוזן ידנית. לכן אין כאן כפתור "התחבר" שמבצע חיבור מבצעי.</p></details>
+                <details><summary>איך נראה מסמך עם מספר הקצאה?</summary><p>מספר ההקצאה מודפס בראש המסמך, באמצע, מעל מספר החשבונית.</p></details>
+                <details><summary>אילו מסמכים נדרשים למספר הקצאה?</summary><p>חשבונית מס וחשבונית מס קבלה בסכום העולה על הסף. קבלות, הצעות מחיר ותעודות משלוח אינן דורשות מספר הקצאה. חשבונית מס זיכוי מתייחסת למספר ההקצאה של החשבונית המקורית.</p></details>
+                <details><summary>מה המקרים שבהם לא יתווסף מספר הקצאה למסמך?</summary><p>כשהלקוח אינו עוסק מורשה (לדוגמה צרכן פרטי), כשהעסק עוסק פטור, וכשהסכום נמוך מהסף. אם לא הוזן מספר, התוכנה תציג אזהרה (או תחסום, לפי ההגדרות), והלקוח העוסק המורשה לא יוכל לנכות את המע״מ.</p></details>
+                <details><summary>איך מבקשים מספר הקצאה?</summary><p>באתר רשות המסים, בשירות "בקשה למספר הקצאה", עם פרטי החשבונית (מספר העוסק של הלקוח, סכום ותאריך). את המספר שמתקבל מזינים בשדה "מספר הקצאה" בעת הפקת המסמך.</p></details>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="journal-screen" class="screen">
+    <header class="page-head aj-page-head">
+        <div><h1>יומן פקודות חשבונאיות</h1><div class="sub">הנהלת חשבונות כפולה: חובה = זכות · פקודות ידניות לצד רישומים שנגזרים מהמסמכים והתשלומים במערכת</div></div>
+        <div class="aj-head-actions no-print">
+            <label class="aj-year-label">שנת הנהלת חשבונות<input type="number" id="aj-year" min="2000" max="2100" inputmode="numeric"></label>
+            <button class="btn btn-primary" type="button" id="aj-new"><i class="fa-solid fa-plus"></i> פקודת יומן חדשה</button>
+            <button class="btn btn-secondary" type="button" id="aj-import"><i class="fa-solid fa-file-import"></i> ייבוא תנועות יומן</button>
+            <input type="file" id="aj-import-file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" style="display:none" aria-label="בחירת קובץ תנועות יומן">
+            <button class="btn btn-secondary" type="button" id="aj-accounts"><i class="fa-solid fa-list-ol"></i> ניהול חשבונות</button>
+            <button class="btn btn-secondary" type="button" id="aj-export"><i class="fa-solid fa-file-csv"></i> ייצוא CSV</button>
+            <button class="btn btn-secondary" type="button" id="aj-print"><i class="fa-solid fa-print"></i> הדפסה</button>
+        </div>
+    </header>
+    <div class="banner aj-notice" style="display:block">
+        <i class="fa-solid fa-circle-info"></i>
+        <strong>איך נקבע היומן:</strong> פקודות המסומנות ״מערכת״ נבנות מתוך המסמכים, ההוצאות והתשלומים שכבר רשומים בפינקסלי ואינן נשמרות כהעתק נוסף. פקודות ״ידניות״ נשמרות כאן. בדוק התאמה למערכת הנהלת החשבונות ולרואה החשבון לפני שימוש בדיווח רשמי.
+    </div>
+    <nav class="aj-tabs no-print" aria-label="תצוגות יומן חשבונאי">
+        <button type="button" class="aj-tab active" data-aj-tab="journal"><i class="fa-solid fa-book-open"></i> יומן פקודות</button>
+        <button type="button" class="aj-tab" data-aj-tab="trial"><i class="fa-solid fa-scale-balanced"></i> מאזן בוחן</button>
+        <button type="button" class="aj-tab" data-aj-tab="ledger"><i class="fa-solid fa-book"></i> כרטסת חשבון</button>
+        <button type="button" class="aj-tab" data-aj-tab="audit"><i class="fa-solid fa-clock-rotate-left"></i> יומן פעילות</button>
+    </nav>
+    <div class="stats-grid aj-kpis no-print">
+        <div class="card stat-card"><div class="stat-info"><h3>פקודות בתצוגה</h3><p id="aj-kpi-count"></p></div><div class="stat-icon bg-blue"><i class="fa-solid fa-book"></i></div></div>
+        <div class="card stat-card"><div class="stat-info"><h3>סך חובה</h3><p id="aj-kpi-debit"></p></div><div class="stat-icon bg-green"><i class="fa-solid fa-arrow-down-wide-short"></i></div></div>
+        <div class="card stat-card"><div class="stat-info"><h3>סך זכות</h3><p id="aj-kpi-credit"></p></div><div class="stat-icon bg-purple"><i class="fa-solid fa-arrow-up-wide-short"></i></div></div>
+        <div class="card stat-card"><div class="stat-info"><h3>הפרש חובה/זכות</h3><p id="aj-kpi-diff"></p></div><div class="stat-icon bg-amber"><i class="fa-solid fa-scale-balanced"></i></div></div>
+    </div>
+    <section id="aj-view-journal" class="aj-view">
+        <div class="card journal-card">
+            <div class="aj-filterbar no-print">
+                <div class="journal-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="aj-search" placeholder="חיפוש לפי מספר, אסמכתה, פרטים או חשבון"></div>
+                <label>מתאריך<input type="date" id="aj-from"></label>
+                <label>עד תאריך<input type="date" id="aj-to"></label>
+                <label>חשבון<select id="aj-account-filter"></select></label>
+                <label>מצב פקודה<select id="aj-status-filter"><option value="">הכול</option><option value="posted">רשומה</option><option value="draft">טיוטה</option></select></label>
+                <button class="btn btn-secondary" type="button" id="aj-reset"><i class="fa-solid fa-rotate-left"></i> איפוס</button>
+            </div>
+            <div class="journal-table-head"><div><h2>רישומי חובה וזכות</h2><div class="hint" id="aj-count"></div></div><div id="aj-balance-indicator" class="aj-balance-indicator balanced"></div></div>
+            <div class="table-container aj-table-wrap"><table class="aj-table"><thead><tr><th>מס׳ פקודה</th><th>תאריך</th><th>אסמכתה</th><th>סוג / פרטים</th><th>חשבון</th><th>חובה (₪)</th><th>זכות (₪)</th><th>מצב</th><th class="no-print">פעולות</th></tr></thead><tbody id="aj-body"></tbody><tfoot id="aj-foot"></tfoot></table></div>
+            <p class="hint aj-footnote">פקודה לרישום חייבת לכלול לפחות שתי שורות, סכום חיובי וחובה השווה לזכות. פקודה שנרשמה ננעלת: אין לערוך או למחוק אותה; מתקנים באמצעות פקודת ביטול מקושרת או פקודה מתקנת. ניתן למחוק טיוטות בלבד.</p>
+        </div>
+    </section>
+    <section id="aj-view-trial" class="aj-view" hidden="">
+        <div class="card journal-card"><div class="journal-table-head"><div><h2>מאזן בוחן</h2><div class="hint">סיכום יתרות לפי חשבון מתוך הפקודות הרשומות והפקודות הנגזרות ממסמכי המערכת בשנה שנבחרה</div></div><button class="btn btn-secondary no-print" id="aj-trial-csv" type="button"><i class="fa-solid fa-file-csv"></i> ייצוא מאזן בוחן</button></div>
+        <div class="table-container aj-table-wrap"><table class="aj-table"><thead><tr><th>קוד חשבון</th><th>שם חשבון</th><th>סך חובה</th><th>סך זכות</th><th>יתרה לחובה</th><th>יתרה לזכות</th></tr></thead><tbody id="aj-trial-body"></tbody><tfoot id="aj-trial-foot"></tfoot></table></div><div id="aj-trial-summary" class="aj-report-summary"></div></div>
+    </section>
+    <section id="aj-view-ledger" class="aj-view" hidden="">
+        <div class="card journal-card"><div class="aj-ledger-controls no-print"><label>חשבון לכרטסת<select id="aj-ledger-account"></select></label><label>מתאריך<input type="date" id="aj-ledger-from"></label><label>עד תאריך<input type="date" id="aj-ledger-to"></label><button class="btn btn-secondary" id="aj-ledger-csv" type="button"><i class="fa-solid fa-file-csv"></i> ייצוא כרטסת</button></div>
+        <div class="journal-table-head"><div><h2 id="aj-ledger-title"></h2><div id="aj-ledger-sub" class="hint"></div></div></div>
+        <div class="table-container aj-table-wrap"><table class="aj-table"><thead><tr><th>תאריך</th><th>מס׳ פקודה</th><th>אסמכתה</th><th>פרטים</th><th>חובה</th><th>זכות</th><th>יתרה מצטברת</th></tr></thead><tbody id="aj-ledger-body"></tbody><tfoot id="aj-ledger-foot"></tfoot></table></div></div>
+    </section>
+    <section id="aj-view-audit" class="aj-view" hidden="">
+
+    <header class="page-head">
+        <div><h1>יומן פעילות ובקרה</h1><div class="sub">מעקב אחר פעולות שבוצעו במערכת; אינו תחליף לפקודות יומן</div></div>
+        <div class="no-print" style="display:flex;gap:.6rem">
+            <button class="btn btn-secondary" id="j-csv"><i class="fa-solid fa-file-csv"></i> ייצוא CSV</button>
+            <button class="btn btn-secondary" id="j-print"><i class="fa-solid fa-print"></i> הדפסה</button>
+        </div>
+    </header>
+    <div class="stats-grid journal-kpis no-print">
+        <div class="card stat-card"><div class="stat-info"><h3>רשומות תואמות</h3><p id="j-kpi-total"></p></div><div class="stat-icon bg-blue"><i class="fa-solid fa-list-ol"></i></div></div>
+        <div class="card stat-card"><div class="stat-info"><h3>הוספות ותשלומים</h3><p id="j-kpi-add"></p></div><div class="stat-icon bg-green"><i class="fa-solid fa-circle-plus"></i></div></div>
+        <div class="card stat-card"><div class="stat-info"><h3>עדכונים</h3><p id="j-kpi-edit"></p></div><div class="stat-icon bg-amber"><i class="fa-solid fa-pen-to-square"></i></div></div>
+        <div class="card stat-card"><div class="stat-info"><h3>מחיקות</h3><p id="j-kpi-delete"></p></div><div class="stat-icon bg-red"><i class="fa-solid fa-trash"></i></div></div>
+    </div>
+    <div class="card journal-card">
+        <div class="journal-toolbar no-print">
+            <div class="journal-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="j-search" placeholder="חיפוש לפי אסמכתא, פרטים או סוג רשומה..."></div>
+            <select id="j-entity" aria-label="סוג רשומה"><option value="">כל הרשומות</option><option>תנועה</option><option>מסמך</option><option>מוצר</option><option>תשלום לרשות</option><option>לקוח/ספק</option><option>הגדרות</option><option>מערכת</option></select>
+            <select id="j-action" aria-label="פעולה"><option value="">כל הפעולות</option><option>הוספה</option><option>עדכון</option><option>תשלום</option><option>מחיקה</option></select>
+            <label class="journal-date">מתאריך<input type="date" id="j-from" aria-label="מתאריך"></label>
+            <label class="journal-date">עד תאריך<input type="date" id="j-to" aria-label="עד תאריך"></label>
+            <button class="btn btn-secondary" type="button" id="j-reset"><i class="fa-solid fa-rotate-left"></i> איפוס מסננים</button>
+        </div>
+        <div class="journal-table-head">
+            <div><h2>רשומות יומן</h2><div class="hint" id="j-count"></div></div>
+            <div class="journal-legend"><span><i class="jl-dot add"></i> הוספה / תשלום</span><span><i class="jl-dot edit"></i> עדכון</span><span><i class="jl-dot del"></i> מחיקה</span></div>
+        </div>
+        <div class="table-container journal-table-wrap">
+            <table class="journal-table">
+                <thead><tr><th>תאריך ושעה</th><th>אסמכתא / רשומה</th><th>סוג רשומה</th><th>פעולה</th><th>פירוט השינוי</th></tr></thead>
+                <tbody id="j-body"></tbody>
+            </table>
+        </div>
+        <p class="hint journal-note">יומן הפעילות מתעד פעולות במערכת. הפקודות החשבונאיות מנוהלות בלשוניות היומן, מאזן הבוחן והכרטסת.</p>
+    </div>
+    </section>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div id="settings-screen" class="screen">
+    <header class="page-head"><h1>הגדרות וגיבוי</h1></header>
+    <div class="content-split">
+        <div class="card" id="ota-card" style="grid-column:1/-1">
+            <h2>עדכוני תוכנה</h2>
+            <p>גרסה נוכחית: <strong id="ota-version" dir="ltr"></strong> <span id="ota-offline" class="badge" style="display:none">מצב לא מקוון</span></p>
+            <p class="hint" id="ota-result" role="status" style="margin:.5rem 0"></p>
+            <div class="btn-row" style="margin-top:0">
+                <button class="btn btn-primary" type="button" id="ota-check"><i class="fa-solid fa-rotate"></i> בדוק עדכונים</button>
+                <button class="btn btn-secondary" type="button" id="ota-snapshot"><i class="fa-solid fa-clock-rotate-left"></i> הורדת הגיבוי שלפני העדכון (העסק הפעיל)</button>
+            </div>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+            <h2>ניהול עסקים וחברות</h2>
+            <p class="hint" style="margin-bottom:.8rem">לכל עסק או חברה יש נתונים נפרדים לגמרי (מסמכים, תנועות, הגדרות ויומן). אפשר גם ליצור עסק הדגמה עם נתונים פיקטיביים כדי להתנסות במערכת.</p>
+            <div id="profiles-list" style="margin-bottom:1rem"></div>
+            <h3 style="margin-bottom:.5rem">פתיחת עסק / חברה חדשים</h3>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end">
+                <div class="form-group" style="margin:0;flex:1;min-width:160px"><label for="np-name">שם העסק / החברה</label><input type="text" id="np-name" maxlength="60"></div>
+                <div class="form-group" style="margin:0"><label for="np-type">סוג עסק</label><select id="np-type"><option value="company">חברה בע״מ</option><option value="amuta">עמותה / מלכ״ר</option><option value="authorized">עוסק מורשה</option><option value="exempt">עוסק פטור</option><option value="small">בעל עסק זעיר (מס הכנסה)</option></select></div>
+                <div class="form-group" style="margin:0"><label for="np-id">מספר עוסק / ח.פ.</label><input type="text" id="np-id" inputmode="numeric" maxlength="9"></div>
+                <button class="btn btn-primary" type="button" id="np-create"><i class="fa-solid fa-plus"></i> פתיחה ומעבר</button>
+                <button class="btn btn-secondary" type="button" id="np-demo"><i class="fa-solid fa-flask"></i> יצירת / פתיחת חברת הדגמה לשנת 2025 (2,000 פקודות)</button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>פרטי העסק</h2>
+            <form id="settings-form" autocomplete="off">
+                <div class="form-group"><label for="s-name">שם העסק</label><input type="text" id="s-name" maxlength="80"></div>
+                <div class="form-group"><label for="s-id">מספר עוסק מורשה / ת.ז.</label><input type="text" id="s-id" maxlength="20" inputmode="numeric"></div>
+                <div class="form-group"><label for="s-address">כתובת</label><input type="text" id="s-address" maxlength="120"></div>
+                <div class="form-row">
+                    <div class="form-group"><label for="s-phone">טלפון</label><input type="tel" id="s-phone" maxlength="20"></div>
+                    <div class="form-group"><label for="s-email">אימייל</label><input type="email" id="s-email" maxlength="80"></div>
+                </div>
+                <div class="form-group"><label for="s-bank">פרטי תשלום (יופיעו במסמכים)</label><textarea id="s-bank" rows="2" maxlength="300"></textarea></div>
+                <div class="form-group">
+                    <label for="s-type">צורת העסק / מעמד במס הכנסה</label>
+                    <select id="s-type">
+                        <option value="company">חברה בע״מ</option>
+                        <option value="amuta">עמותה / מלכ״ר</option>
+                        <option value="authorized">עוסק מורשה</option>
+                        <option value="exempt">עוסק פטור</option>
+                        <option value="small">בעל עסק זעיר (מעמד במס הכנסה)</option>
+                    </select>
+                </div>
+                <div class="form-group" id="s-small-vat-box" style="display:none">
+                    <label for="s-small-vat">סיווג העסק במע״מ (נפרד ממעמד ״בעל עסק זעיר״)</label>
+                    <select id="s-small-vat"><option value="exempt">עוסק פטור — ללא גביית מע״מ</option><option value="authorized">עוסק מורשה — גובה ומדווח מע״מ</option></select>
+                    <div class="hint">״בעל עסק זעיר״ הוא מסלול במס הכנסה ולא סוג עוסק במע״מ. חישוב הוצאות נורמטיבי בשיעור 30% הוא אומדן בלבד וכפוף לזכאות בפועל.</div>
+                </div>
+                <div class="form-group" id="s-amuta-vat-box" style="display:none">
+                    <label for="s-amuta-vat">סיווג העמותה במע״מ</label>
+                    <select id="s-amuta-vat"><option value="malchar">מלכ״ר — ללא דוח מע״מ רגיל</option><option value="authorized">עוסק מורשה / פעילות עסקית החייבת במע״מ</option></select>
+                    <div class="hint">עמותה היא צורת התאגדות; סיווג המע״מ תלוי ברישום ובפעילות. יש לאמתו מול רשות המסים ורואה החשבון.</div>
+                </div>
+                <div class="form-row" id="s-vat-config-row">
+                    <div class="form-group"><label for="s-vat">שיעור מע״מ ברירת מחדל (%)</label><input type="number" id="s-vat" step="0.1" min="0" max="50"></div>
+                    <div class="form-group"><label for="s-freq">תדירות דיווח מע״מ</label><select id="s-freq"><option value="bimonthly">דו-חודשי</option><option value="monthly">חודשי</option></select></div>
+                </div>
+                <div id="s-vat-note" class="hint" style="margin-bottom:1rem">שיעור המע״מ ותדירות הדיווח משמשים לחישובי עסקאות ותשומות. יש לוודא את הכללים התקפים לפי מועד העסקה.</div>
+                <div class="form-row">
+                    <div class="form-group" style="display: none;"><label for="s-ceiling">תקרת מחזור להתייחסות (₪)</label><input type="number" id="s-ceiling" min="0" step="1"></div>
+                    <div class="form-group" id="s-points-group"><label for="s-points">נקודות זיכוי אישיות</label><input type="number" id="s-points" min="0" max="20" step="0.25"></div>
+                </div>
+                <div id="s-ceiling-note" class="hint" style="margin-bottom: 1rem; display: none;">תקרת העוסק הפטור לשנת 2026: 122,833 ₪. יש לעדכן מדי שנה; יש עיסוקים המחייבים עוסק מורשה גם מתחת לתקרה.</div>
+                <div class="form-row">
+                    <div class="form-group"><label for="s-terms">תנאי תשלום ברירת מחדל (ימים)</label><input type="number" id="s-terms" min="0" max="365"></div>
+                    <div class="form-group"><label for="s-docstart">מספר ראשון ברירת מחדל לכל הסדרות</label><input type="number" id="s-docstart" min="1" step="1"></div>
+                </div>
+                <details open="">
+                    <summary>מספור מסמכים: המספר הראשון בכל סדרה</summary>
+                    <div class="hint" style="margin-bottom:.8rem">אם העסק כבר הפיק מסמכים במקום אחר, הזן כאן את המספר הבא בכל סדרה. השאר ריק כדי להשתמש בברירת המחדל. השדה ננעל אחרי שהופק מסמך מהסוג.</div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="s-start-invoice">חשבונית מס</label><input type="number" id="s-start-invoice" min="1" step="1" title=""></div>
+                        <div class="form-group"><label for="s-start-invoice_receipt">חשבונית מס קבלה</label><input type="number" id="s-start-invoice_receipt" min="1" step="1" title=""></div>
+                        <div class="form-group"><label for="s-start-receipt">קבלה</label><input type="number" id="s-start-receipt" min="1" step="1" title=""></div>
+                        <div class="form-group"><label for="s-start-credit">חשבונית מס זיכוי</label><input type="number" id="s-start-credit" min="1" step="1" title=""></div>
+                        <div class="form-group"><label for="s-start-deal">חשבונית עסקה (עוסק פטור)</label><input type="number" id="s-start-deal" min="1" step="1" title=""></div>
+                        <div class="form-group"><label for="s-start-quote">הצעת מחיר</label><input type="number" id="s-start-quote" min="1" step="1" title=""></div>
+                    </div>
+                </details>
+                <details open="">
+                    <summary>עיצוב המסמכים</summary>
+                    <div class="form-row">
+                        <div class="form-group"><label for="s-color">צבע המסגרת</label><input type="color" id="s-color" value="#1e3a8a" style="height:44px;padding:.2rem"></div>
+                        <div class="form-group"><label><input type="checkbox" id="s-stamp" checked=""> הצג "מסמך ממוחשב, חתום דיגיטלית" + חותמת</label><div class="hint">סימן גרפי בלבד – אינו חתימה אלקטרונית מאושרת.</div></div>
+                        <div class="form-group"><label for="s-logo">לוגו (PNG / JPG, עד 300KB)</label><input type="file" id="s-logo" accept="image/png,image/jpeg,image/webp"></div>
+                    </div>
+                    <div id="s-logo-preview" style="margin-bottom:.6rem"></div>
+                    <div class="btn-row" style="margin-top:0">
+                        <button type="button" class="btn btn-secondary btn-sm" id="s-logo-remove">הסר לוגו</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="s-preview-doc"><i class="fa-solid fa-eye"></i> תצוגה מקדימה של מסמך</button>
+                    </div>
+                </details>
+                <button class="btn btn-primary w-full" type="submit"><i class="fa-solid fa-floppy-disk"></i> שמור הגדרות</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2>התאמה לדרישות רשות המסים</h2>
+            <p class="hint" style="margin-bottom:.8rem">מה כבר קיים באפליקציה ומה עדיין חסר:</p>
+            <ul style="list-style:none;padding:0;line-height:2">
+                <li>✔ מסמך שהופק ננעל: אין עריכה או מחיקה של מסמך ושל התנועה המקושרת אליו. תיקון נעשה בחשבונית זיכוי.</li>
+                <li>✔ מספור רצף לכל סוג מסמך, עם התראה על פערים.</li>
+                <li>✔ ההדפסה הראשונה מסומנת "מקור", הדפסות נוספות "העתק נאמן למקור".</li>
+                <li>✔ יומן תנועות אוטומטי של כל שינוי, כולל הדפסות ומספרי הקצאה.</li>
+                <li>✔ גיבוי אוטומטי לתיקייה ויצוא JSON.</li>
+                <li>⚠ יצוא קבצים במבנה אחיד גרסה 1.31 כולל B100/B110 – טרם נבדק בסימולטור; העברה אוטומטית ב-API עדיין אינה מחוברת.</li>
+                <li>✘ רישום במרשם התוכנות של רשות המסים.</li>
+                <li>✘ חיבור ל-API של "חשבוניות ישראל" לקבלת מספר הקצאה אוטומטי.</li>
+                <li>✘ חתימה דיגיטלית אמיתית.</li>
+            </ul>
+            <p class="hint">סעיפי ✘ דורשים פיתוח נוסף ופנייה לרשות. עד אז מומלץ להפיק חשבוניות רשמיות בתוכנה רשומה.</p>
+        </div>
+        <div class="card">
+            <h2>יצוא במבנה אחיד (INI.TXT + BKMVDATA.TXT)</h2>
+            <p class="hint" style="margin-bottom:.8rem">מפיק קובצי מבנה אחיד גרסה 1.31: מסמכים, פרטי מסמכים, חשבונות (B110) ותנועות הנהלת חשבונות (B100) מתוך התנועות שנגזרות מהמערכת והפקודות הידניות הרשומות. טיוטות אינן נכללות. הצעות מחיר אינן נכללות. <b>הקבצים טרם אושרו בסימולטור; אין לראות בייצוא אישור תאימות.</b></p>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem">
+                <div class="form-group" style="margin:0"><label for="uf-year">שנת מס</label><select id="uf-year"></select></div>
+                <div class="form-group" style="margin:0"><label for="uf-reg">מספר רישום התוכנה (אם יש)</label><input type="text" id="uf-reg" inputmode="numeric" maxlength="8" placeholder="00000000"></div>
+            </div>
+            <div id="uf-summary" class="hint" style="margin-bottom:.8rem"></div>
+            <div class="hint" style="margin:0 0 .8rem;padding:.65rem .8rem;border:1px solid var(--border-color);border-radius:8px;background:var(--surface-secondary,#f8fafc)"><strong>סטטוס העברה לרשות:</strong> הפקת הקבצים המקומית זמינה. העברה אוטומטית לרשות המסים באמצעות API/OAuth2 טרם חוברה ודורשת רכיב שרת מאובטח בנפרד.</div>
+            <div class="btn-row" style="margin-top:0">
+                <button class="btn btn-primary" type="button" id="uf-zip"><i class="fa-solid fa-file-zipper"></i> הורדת ZIP (תיקיות OPENFRMT)</button>
+                <button class="btn btn-secondary" type="button" id="uf-ini"><i class="fa-solid fa-download"></i> INI.TXT</button>
+                <button class="btn btn-secondary" type="button" id="uf-bkmv"><i class="fa-solid fa-download"></i> BKMVDATA.TXT</button>
+            </div>
+        </div>
+        <div class="card">
+            <h2>גיבוי ושחזור</h2>
+            <p class="hint" style="margin-bottom:1rem">הנתונים נשמרים בדפדפן הזה בלבד. קובץ הגיבוי מאפשר להעביר אותם למחשב אחר או לשחזר אחרי מחיקה.</p>
+            <div class="btn-row" style="margin-top:0">
+                <button class="btn btn-primary" id="btn-export-json"><i class="fa-solid fa-download"></i> ייצוא גיבוי JSON</button>
+                <button class="btn btn-secondary" id="btn-import-json"><i class="fa-solid fa-upload"></i> ייבוא מגיבוי</button>
+                <button class="btn btn-secondary" type="button" id="settings-aj-import"><i class="fa-solid fa-file-import"></i> ייבוא תנועות יומן</button>
+                <input type="file" id="import-file" accept="application/json,.json" style="display:none">
+            </div>
+            <hr style="margin:1.5rem 0;border:none;border-top:1px solid var(--border-color)">
+            <h2>גיבוי אוטומטי לתיקייה במחשב</h2>
+            <p class="hint" style="margin-bottom:.75rem">בחרו תיקיית בסיס במחשב (אפשר ליצור חדשה בחלון הבחירה). פינקסלי תיצור בתוכה אוטומטית תיקיית משנה ייעודית לעסק הפעיל לפי שם העסק ומספר העוסק/ח.פ. בתוך תיקיית העסק יישמרו אחרי כל שמירה: <b>backup_latest.json</b> (תמיד העדכני) ו-<b>backup_YYYY-MM-DD.json</b> (תמונת מצב יומית). לכל עסק תהיה תיקייה נפרדת; תיקיות גיבוי ישנות לא יימחקו אוטומטית.</p>
+            <div id="auto-backup-status" class="hint" style="margin-bottom:.75rem;font-weight:600">לא הוגדרה תיקיית גיבוי.</div>
+            <div class="btn-row" style="margin-top:0">
+                <button class="btn btn-primary" type="button" id="btn-pick-folder"><i class="fa-solid fa-folder-open"></i> בחירת תיקיית גיבוי</button>
+                <button class="btn btn-secondary" type="button" id="btn-backup-now" disabled=""><i class="fa-solid fa-rotate"></i> גבה עכשיו</button>
+                <button class="btn btn-secondary" type="button" id="btn-unlink-folder" disabled=""><i class="fa-solid fa-link-slash"></i> ניתוק התיקייה</button>
+            </div>
+            <hr style="margin:1.5rem 0;border:none;border-top:1px solid var(--border-color)">
+            <h2>אזור מסוכן</h2>
+            <button class="btn btn-danger" id="btn-clear"><i class="fa-solid fa-trash"></i> מחיקת כל הנתונים</button>
+        </div>
+    </div>
+</div>
+
+</main>
+
+<div id="modal" class="modal"><div class="modal-card" id="modal-card"><button class="modal-close no-print" id="modal-close" aria-label="סגירה">×</button><div id="modal-body"></div></div></div>
+<div id="toast-box" aria-live="polite"></div>

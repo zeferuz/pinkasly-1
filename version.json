@@ -1,0 +1,14 @@
+{
+  "latestVersion": "1.0.5",
+  "releaseDate": "2026-11-27",
+  "forceUpdate": false,
+  "changelog": "הפרדת המערכת לקבצים ומנגנון עדכונים מרחוק",
+  "scriptUrl": "app.js",
+  "styleUrl": "style.css",
+  "markupUrl": "ui.html",
+  "sha256": {
+    "script": "8faee08a455b1b13e14cebdec5e79c82260312d3e5bea8b3ec16194ddef9e22f",
+    "style": "c2d2c8d144bfcaba8cb3318331e4b81aa006a902a17d025021b8f2e9ab59cd48",
+    "markup": "1ffce813b13349a5d62524ea33cf56da932db1ebdf2acfe4279ca16be2b1648d"
+  }
+}
